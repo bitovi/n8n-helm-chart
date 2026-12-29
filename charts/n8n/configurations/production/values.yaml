@@ -129,13 +129,23 @@ main:
         secretKeyRef:
           name: n8n-app-secrets
           key: basic-auth-password
+  # Main is a single replica serving the whole editor UI/API, so any restart is
+  # a full outage (503 from the ALB). Kubernetes' default probe settings (1s
+  # timeout, 3 failures) can kill it while it is only busy. httpGet comes from
+  # the base values.yaml.
+  livenessProbe:
+    timeoutSeconds: 5
+    failureThreshold: 6
+  readinessProbe:
+    timeoutSeconds: 5
+    failureThreshold: 6
   resources:
     requests:
-      cpu: 250m
-      memory: 512Mi
+      cpu: 500m
+      memory: 2Gi
     limits:
-      cpu: "1"
-      memory: 1Gi
+      cpu: "2"
+      memory: 4Gi
 
 # ---------------------------------------------------------------------------
 # Worker (HA - this is the actual fix: stateless, no shared PVC, so multiple
